@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#145b43">
+<meta name="description" content="A private daily Navanu Yatra progress tracker.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Navanu Yatra</title>
+<style>
+:root{color-scheme:light;--green:#145b43;--mint:#e8f3ed;--ink:#18231e;--muted:#66736c;--line:#dce5df;--paper:#fff;--bg:#f3f7f4;--orange:#b66a20}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--green);color:white;padding:22px 18px 28px;border-radius:0 0 24px 24px}
+header .top{max-width:760px;margin:auto}h1{font-size:25px;margin:0 0 4px}header p{margin:0;color:#d9eee3;font-size:14px}
+main{max-width:760px;margin:-12px auto 40px;padding:0 14px}.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:17px;margin:14px 0;box-shadow:0 3px 14px #173d2610}
+.big{font-size:38px;font-weight:800;color:var(--green);letter-spacing:-1px}.muted{color:var(--muted);font-size:13px}
+.progress{height:12px;background:#e8eee9;border-radius:20px;overflow:hidden;margin:10px 0 5px}.bar{height:100%;background:#26966a;width:0%;transition:width .2s}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}.stat{background:#f4f8f5;border-radius:13px;padding:12px}.stat b{font-size:24px;display:block;color:var(--green)}.stat span{font-size:12px;color:var(--muted)}
+h2{font-size:18px;margin:0 0 13px}label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}
+input,textarea,button{font:inherit}input,textarea{width:100%;border:1px solid #cbd8cf;border-radius:10px;padding:11px;background:white;color:var(--ink)}input:focus,textarea:focus{outline:2px solid #a5d7bd;border-color:var(--green)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+button,.filebtn{border:0;border-radius:11px;padding:11px 15px;background:var(--green);color:white;font-weight:650;cursor:pointer}.secondary{background:#eaf2ed;color:var(--green)}.danger{background:#fff0ed;color:#9d3a28}
+.entries{display:flex;flex-direction:column}.entry{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 0;border-bottom:1px solid var(--line)}.entry:last-child{border:0}.entry strong{display:block}.entry small{color:var(--muted);display:block;margin-top:2px}.entry button{padding:7px 10px;font-size:13px}
+.notice{background:#fff7e9;color:#77501d;border-radius:10px;padding:10px;font-size:13px;line-height:1.45}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 20px 30px}
+@media(min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="top"><h1>🙏 Navanu Yatra</h1><p>Your daily progress, in one place</p></div></header>
+<main>
+<section class="card">
+  <div class="muted">TOTAL JATRA COMPLETED</div>
+  <div class="big"><span id="done">44</span> <span style="font-size:20px;color:#7b8b81">/ <span id="goalLabel">99</span></span></div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="muted" id="percent">44.4% completed</div>
+  <div class="stats">
+    <div class="stat"><b id="remaining">55</b><span>Jatra remaining</span></div>
+    <div class="stat"><b id="needed">2.75</b><span>Average needed per day</span></div>
+    <div class="stat"><b id="avg">2.44</b><span>Average per recorded day</span></div>
+    <div class="stat"><b id="days">20</b><span>Days left</span></div>
+    <div class="stat"><b id="pujaTotal">5</b><span>Total Puja</span></div>
+    <div class="stat"><b id="navtukTotal">9</b><span>Total Navtuk</span></div>
+    <div class="stat"><b id="recordedDays">18</b><span>Days with entries</span></div>
+    <div class="stat"><b id="bestDay">4</b><span>Highest Jatra in one day</span></div>
+  </div>
+</section>
+<section class="card">
+<h2>➕ Add / edit daily entry</h2>
+<form id="entryForm">
+  <label for="date">Date</label><input type="date" id="date" required>
+  <div class="grid3">
+    <div><label for="jatra">Jatra</label><input type="number" id="jatra" min="0" step="1" value="0" required></div>
+    <div><label for="puja">Puja</label><input type="number" id="puja" min="0" step="1" value="0" required></div>
+    <div><label for="navtuk">Navtuk</label><input type="number" id="navtuk" min="0" step="1" value="0" required></div>
+  </div>
+  <label for="extra">Extra / notes</label><textarea id="extra" rows="2" placeholder="Optional notes (e.g. 108 log...)"></textarea>
+  <div class="actions"><button type="submit" id="saveBtn">Save entry</button><button type="button" class="secondary" id="clearForm">Clear</button></div>
+  <p class="muted" id="formMsg" aria-live="polite">Saving a date again replaces that date's previous entry.</p>
+</form>
+</section>
+<section class="card">
+<h2>⚙️ Yatra target & deadline</h2>
+<div class="grid3">
+  <div><label for="goal">Target</label><input type="number" id="goal" min="1" value="99"></div>
+  <div style="grid-column:span 2"><label for="endDate">End date</label><input type="date" id="endDate" value="2026-12-31"></div>
+</div>
+<p class="muted">Daily average needed is calculated from tomorrow through your selected end date. Change the target or deadline whenever needed.</p>
+</section>
+<section class="card">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2 style="margin:0">📅 Daily history</h2><span class="muted" id="historyCount"></span></div>
+<div class="entries" id="entries"></div>
+</section>
+<section class="card">
+<h2>Backup your records</h2>
+<p class="muted">Your entries are saved on this device in this browser. Export a backup regularly, especially before changing phones or clearing browser data.</p>
+<div class="actions">
+<button type="button" id="exportJson">Export backup</button>
+<button type="button" class="secondary" id="exportCsv">Export CSV</button>
+<label class="filebtn secondary" for="importFile">Import backup</label><input id="importFile" type="file" accept=".json,application/json" hidden>
+</div>
+<p class="muted" id="backupMsg" aria-live="polite"></p>
+</section>
+<div class="notice">Notebook entries were entered from your photos: 24 Nov–11 Dec 2026. Please review them once. The notebook's “Total = 99 yatra” is treated as the target, not as already completed.</div>
+</main>
+<footer>Navanu Yatra Tracker · Private to this browser · Works offline after installation</footer>
+<script>
+const KEY='navanu-yatra-v1';
+const initial=[
+['2026-11-24',1,0,1,''],['2026-11-25',2,0,0,''],['2026-11-26',1,1,1,'108 log...'],['2026-11-27',2,0,0,'108 sathi...'],
+['2026-11-28',2,0,1,''],['2026-11-29',2,0,1,''],['2026-11-30',3,0,0,''],['2026-12-01',3,1,0,''],
+['2026-12-02',3,1,0,''],['2026-12-03',2,1,0,''],['2026-12-04',3,0,0,''],['2026-12-05',2,1,1,''],
+['2026-12-06',3,0,1,''],['2026-12-07',4,0,1,'108 bhramti'],['2026-12-08',3,0,1,''],['2026-12-09',2,0,1,''],
+['2026-12-10',3,0,0,''],['2026-12-11',3,0,0,'']
+].map(([date,jatra,puja,navtuk,extra])=>({date,jatra,puja,navtuk,extra}));
+let state=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.entries))return s}catch(e){}return {entries:initial,target:99,endDate:'2026-12-31'}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(state));}
+const $=id=>document.getElementById(id);
+function fmt(d){return new Date(d+'T12:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}
+function render(){
+ const es=[...state.entries].sort((a,b)=>a.date.localeCompare(b.date));
+ const total=es.reduce((s,e)=>s+(+e.jatra||0),0), puja=es.reduce((s,e)=>s+(+e.puja||0),0), nav=es.reduce((s,e)=>s+(+e.navtuk||0),0);
+ const goal=Math.max(1,+state.target||99), remaining=Math.max(0,goal-total);
+ const today=new Date();today.setHours(0,0,0,0);
+ const tomorrow=new Date(today);tomorrow.setDate(tomorrow.getDate()+1);
+ const end=new Date((state.endDate||'2026-12-31')+'T00:00:00');
+ const days=Math.max(0,Math.ceil((end-tomorrow)/86400000)+1);
+ const recorded=es.filter(e=>(+e.jatra||0)+(+e.puja||0)+(+e.navtuk||0)>0).length;
+ const jatraDays=es.filter(e=>e.jatra>0).length;
+ const avg=jatraDays?total/jatraDays:0;
+ $('done').textContent=total;$('goalLabel').textContent=goal;$('remaining').textContent=remaining;
+ $('needed').textContent=days? (remaining/days).toFixed(2):(remaining?'Deadline passed':'0.00');
+ $('avg').textContent=avg.toFixed(2);$('days').textContent=days;$('pujaTotal').textContent=puja;$('navtukTotal').textContent=nav;
+ $('recordedDays').textContent=recorded;$('bestDay').textContent=Math.max(0,...es.map(e=>+e.jatra||0));
+ const pct=Math.min(100,total/goal*100);$('bar').style.width=pct+'%';$('percent').textContent=pct.toFixed(1)+'% completed';
+ $('goal').value=state.target;$('endDate').value=state.endDate;$('historyCount').textContent=es.length+' dates';
+ $('entries').innerHTML='';
+ es.slice().reverse().forEach(e=>{
+  const div=document.createElement('div');div.className='entry';
+  const info=document.createElement('div');const strong=document.createElement('strong');strong.textContent=fmt(e.date);
+  const small=document.createElement('small');small.textContent=`Jatra ${e.jatra} · Puja ${e.puja} · Navtuk ${e.navtuk}${e.extra?' · '+e.extra:''}`;
+  info.append(strong,small);
+  const edit=document.createElement('button');edit.className='secondary';edit.textContent='Edit';edit.onclick=()=>fill(e);
+  const del=document.createElement('button');del.className='danger';del.textContent='Delete';del.onclick=()=>{if(confirm('Delete entry for '+fmt(e.date)+'?')){state.entries=state.entries.filter(x=>x.date!==e.date);persist();render()}};
+  div.append(info,edit,del);$('entries').append(div);
+ });
+}
+function fill(e){$('date').value=e.date;$('jatra').value=e.jatra;$('puja').value=e.puja;$('navtuk').value=e.navtuk;$('extra').value=e.extra||'';$('formMsg').textContent='Editing '+fmt(e.date)+'. Save to update.';window.scrollTo({top:0,behavior:'smooth'})}
+$('entryForm').addEventListener('submit',ev=>{ev.preventDefault();const date=$('date').value;const item={date,jatra:+$('jatra').value,puja:+$('puja').value,navtuk:+$('navtuk').value,extra:$('extra').value.trim()};state.entries=state.entries.filter(e=>e.date!==date);state.entries.push(item);persist();render();$('formMsg').textContent='Entry saved on this device.';});
+$('clearForm').onclick=()=>{$('entryForm').reset();$('jatra').value='0';$('puja').value='0';$('navtuk').value='0';$('formMsg').textContent='New entry ready.'};
+$('goal').onchange=()=>{state.target=Math.max(1,+$('goal').value||99);persist();render()};
+$('endDate').onchange=()=>{state.endDate=$('endDate').value;persist();render()};
+function download(name,content,type){const a=document.createElement('a');const url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$('exportJson').onclick=()=>download('navanu-yatra-backup.json',JSON.stringify(state,null,2),'application/json');
+$('exportCsv').onclick=()=>{const rows=[['Date','Jatra','Puja','Navtuk','Extra'],...state.entries.map(e=>[e.date,e.jatra,e.puja,e.navtuk,e.extra])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n');download('navanu-yatra-history.csv',csv,'text/csv')};
+$('importFile').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const s=JSON.parse(await f.text());if(!Array.isArray(s.entries))throw Error();state={entries:s.entries,target:s.target||99,endDate:s.endDate||'2026-12-31'};persist();render();$('backupMsg').textContent='Backup imported successfully.'}catch(e){$('backupMsg').textContent='Could not import: this file is not a valid Navanu Yatra backup.'}ev.target.value=''};
+$('date').value=new Date().toISOString().slice(0,10);render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
